@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinksFlux — AI-Powered Bio Link Pages</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --accent: #ff4d1c;
+    --accent2: #1c6fff;
+    --muted: #888;
+    --card: #ffffff;
+    --border: #e0d8cc;
+    --success: #00b07a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); overflow-x: hidden; }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 5%; background: rgba(245,240,232,0.92);
+    backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { text-decoration: none; color: var(--ink); font-size: 0.95rem; opacity: 0.7; transition: opacity 0.2s; }
+  .nav-links a:hover { opacity: 1; }
+  .nav-cta { background: var(--ink); color: var(--paper); padding: 10px 22px; border-radius: 6px; font-size: 0.9rem; font-weight: 500; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; transition: transform 0.15s, background 0.2s; }
+  .nav-cta:hover { background: var(--accent); transform: translateY(-1px); }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 120px 5% 80px;
+    background: var(--paper);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -200px; right: -200px;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,77,28,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: ''; position: absolute; bottom: -150px; left: -100px;
+    width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(28,111,255,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; width: 100%; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border); border-radius: 99px; padding: 6px 14px; font-size: 0.82rem; font-weight: 500; margin-bottom: 24px; }
+  .badge-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+  h1 { font-family: 'Syne', sans-serif; font-size: clamp(2.8rem, 5vw, 4rem); font-weight: 800; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 20px; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .hero-sub { font-size: 1.1rem; color: #555; line-height: 1.7; max-width: 480px; margin-bottom: 36px; }
+  .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn-primary { background: var(--accent); color: #fff; padding: 14px 28px; border-radius: 8px; font-size: 1rem; font-weight: 600; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: transform 0.15s, box-shadow 0.2s; box-shadow: 0 4px 20px rgba(255,77,28,0.35); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,77,28,0.45); }
+  .btn-ghost { background: transparent; color: var(--ink); padding: 14px 28px; border-radius: 8px; font-size: 1rem; font-weight: 500; border: 1.5px solid var(--border); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: border-color 0.2s; }
+  .btn-ghost:hover { border-color: var(--ink); }
+  .hero-stats { display: flex; gap: 32px; margin-top: 44px; }
+  .stat-icon { font-size: 1.4rem; margin-bottom: 4px; }
+  .stat-label { font-size: 0.82rem; color: var(--muted); max-width: 120px; line-height: 1.4; }
+
+  /* Mock phone */
+  .phone-mock {
+    background: var(--ink); border-radius: 36px; padding: 8px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.25); max-width: 280px; margin: 0 auto;
+    animation: float 4s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  .phone-inner { background: #fff; border-radius: 30px; overflow: hidden; padding: 28px 20px; }
+  .phone-avatar { width: 72px; height: 72px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 50%; margin: 0 auto 12px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.8rem; }
+  .phone-name { text-align:center; font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:4px; }
+  .phone-bio { text-align:center; font-size:0.78rem; color:var(--muted); margin-bottom:18px; line-height:1.5; }
+  .phone-link { background:var(--paper); border:1px solid var(--border); border-radius:10px; padding:11px 16px; margin-bottom:10px; font-size:0.82rem; font-weight:500; text-align:center; cursor:pointer; transition:background 0.2s; }
+  .phone-link:hover { background: var(--border); }
+  .phone-link.accent { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .phone-ai-badge { display:flex; align-items:center; justify-content:center; gap:6px; font-size:0.7rem; color:var(--accent); margin-top:14px; font-weight:600; }
+
+  /* ─── FEATURES ─── */
+  .section { padding: 100px 5%; }
+  .section-label { font-size:0.8rem; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
+  .section-title { font-family:'Syne',sans-serif; font-size:clamp(2rem,4vw,2.8rem); font-weight:800; letter-spacing:-1px; max-width:600px; line-height:1.2; margin-bottom:16px; }
+  .section-sub { color:var(--muted); font-size:1rem; line-height:1.7; max-width:520px; margin-bottom:56px; }
+  .features-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; max-width:1100px; margin:0 auto; }
+  .feat-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:32px; transition:transform 0.2s, box-shadow 0.2s; }
+  .feat-card:hover { transform:translateY(-4px); box-shadow:0 16px 40px rgba(0,0,0,0.08); }
+  .feat-icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; margin-bottom:18px; }
+  .feat-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1.05rem; margin-bottom:8px; }
+  .feat-desc { font-size:0.88rem; color:var(--muted); line-height:1.65; }
+
+  /* ─── PRICING ─── */
+  .pricing-section { background: var(--ink); padding:100px 5%; }
+  .pricing-section .section-label { color: var(--accent); }
+  .pricing-section .section-title { color: var(--paper); }
+  .pricing-section .section-sub { color: rgba(245,240,232,0.6); }
+  .pricing-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; max-width:1000px; margin:0 auto; }
+  .price-card { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:20px; padding:36px 28px; position:relative; transition:transform 0.2s; }
+  .price-card:hover { transform:translateY(-4px); }
+  .price-card.featured { background:var(--accent); border-color:var(--accent); }
+  .price-card.featured * { --muted: rgba(255,255,255,0.75); }
+  .popular-tag { position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:var(--paper); color:var(--ink); font-size:0.75rem; font-weight:700; padding:4px 16px; border-radius:99px; white-space:nowrap; }
+  .price-tier { font-size:0.8rem; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:rgba(245,240,232,0.6); margin-bottom:12px; }
+  .price-card.featured .price-tier { color:rgba(255,255,255,0.8); }
+  .price-amount { font-family:'Syne',sans-serif; font-size:3rem; font-weight:800; color:var(--paper); line-height:1; margin-bottom:4px; }
+  .price-card.featured .price-amount { color:#fff; }
+  .price-period { font-size:0.85rem; color:rgba(245,240,232,0.5); margin-bottom:28px; }
+  .price-card.featured .price-period { color:rgba(255,255,255,0.7); }
+  .price-feats { list-style:none; margin-bottom:32px; }
+  .price-feats li { font-size:0.88rem; color:rgba(245,240,232,0.8); padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:10px; }
+  .price-card.featured .price-feats li { color:#fff; border-bottom-color:rgba(255,255,255,0.2); }
+  .price-feats li::before { content:'✓'; color:var(--success); font-weight:700; flex-shrink:0; }
+  .price-card.featured .price-feats li::before { color:#fff; }
+  .btn-price { width:100%; padding:14px; border-radius:10px; font-size:0.95rem; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; border:1.5px solid rgba(255,255,255,0.2); background:transparent; color:var(--paper); }
+  .btn-price:hover { background:rgba(255,255,255,0.1); }
+  .price-card.featured .btn-price { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .price-card.featured .btn-price:hover { background:#1a1a1a; }
+
+  /* ─── HOW IT WORKS ─── */
+  .steps { display:flex; gap:0; max-width:900px; margin:0 auto; }
+  .step { flex:1; text-align:center; padding:0 20px; position:relative; }
+  .step:not(:last-child)::after { content:''; position:absolute; top:28px; right:-10px; width:20px; height:2px; background:var(--border); }
+  .step-num { width:56px; height:56px; background:var(--ink); color:var(--paper); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; margin:0 auto 16px; }
+  .step-title { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:8px; }
+  .step-desc { font-size:0.85rem; color:var(--muted); line-height:1.6; }
+
+  /* ─── AUTH MODAL ─── */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1000; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+  .modal-overlay.active { display:flex; }
+  .modal { background:var(--paper); border-radius:20px; padding:44px; width:100%; max-width:420px; position:relative; animation:modalIn 0.3s ease; }
+  @keyframes modalIn { from{opacity:0;transform:scale(0.95) translateY(10px)} to{opacity:1;transform:scale(1) translateY(0)} }
+  .modal-close { position:absolute; top:16px; right:16px; background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--muted); }
+  .modal-title { font-family:'Syne',sans-serif; font-weight:800; font-size:1.6rem; margin-bottom:6px; }
+  .modal-sub { font-size:0.88rem; color:var(--muted); margin-bottom:28px; }
+  .form-group { margin-bottom:16px; }
+  .form-group label { display:block; font-size:0.82rem; font-weight:500; margin-bottom:6px; }
+  .form-group input { width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:8px; font-size:0.95rem; font-family:'DM Sans',sans-serif; background:#fff; transition:border-color 0.2s; outline:none; }
+  .form-group input:focus { border-color:var(--ink); }
+  .form-submit { width:100%; padding:14px; background:var(--ink); color:var(--paper); border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:background 0.2s; margin-top:8px; }
+  .form-submit:hover { background:var(--accent); }
+  .form-toggle { text-align:center; font-size:0.85rem; color:var(--muted); margin-top:16px; }
+  .form-toggle a { color:var(--accent); cursor:pointer; font-weight:500; }
+  .msg { padding:10px 14px; border-radius:8px; font-size:0.85rem; margin-bottom:14px; display:none; }
+  .msg.success { background:#e6f9f2; color:#00804d; display:block; }
+  .msg.error { background:#fff0ec; color:#cc2200; display:block; }
+
+  /* ─── DASHBOARD ─── */
+  #dashboard { display:none; }
+  .dash-nav { position:fixed; top:0; left:0; right:0; z-index:100; background:var(--ink); color:var(--paper); padding:16px 5%; display:flex; align-items:center; justify-content:space-between; }
+  .dash-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:1.2rem; }
+  .dash-logo span { color:var(--accent); }
+  .dash-user { display:flex; align-items:center; gap:16px; font-size:0.88rem; }
+  .dash-plan { background:var(--accent); padding:4px 12px; border-radius:99px; font-size:0.75rem; font-weight:600; }
+  .dash-signout { background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--paper); padding:8px 16px; border-radius:6px; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:0.85rem; transition:background 0.2s; }
+  .dash-signout:hover { background:rgba(255,255,255,0.1); }
+  .dash-body { padding: 100px 5% 60px; max-width:1100px; margin:0 auto; }
+  .dash-grid { display:grid; grid-template-columns:1fr 360px; gap:32px; }
+  .dash-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px; margin-bottom:24px; }
+  .dash-card-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1.05rem; margin-bottom:20px; display:flex; align-items:center; gap:10px; }
+  .dash-card-title .badge-new { background:var(--accent); color:#fff; font-size:0.65rem; padding:2px 8px; border-radius:99px; font-weight:700; }
+  .input-row { display:flex; gap:10px; margin-bottom:12px; }
+  .input-row input { flex:1; padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; font-family:'DM Sans',sans-serif; font-size:0.9rem; outline:none; transition:border-color 0.2s; }
+  .input-row input:focus { border-color:var(--ink); }
+  .btn-sm { padding:10px 16px; background:var(--ink); color:var(--paper); border:none; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; white-space:nowrap; transition:background 0.2s; }
+  .btn-sm:hover { background:var(--accent); }
+  .btn-sm.outline { background:transparent; color:var(--ink); border:1.5px solid var(--border); }
+  .btn-sm.outline:hover { border-color:var(--ink); background:transparent; }
+  .links-list { list-style:none; }
+  .link-item { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); }
+  .link-item:last-child { border:none; }
+  .link-url { flex:1; font-size:0.85rem; color:var(--accent2); text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
+  .link-title-txt { font-size:0.82rem; color:var(--muted); }
+  .link-del { background:none; border:none; cursor:pointer; color:var(--muted); font-size:1rem; transition:color 0.2s; }
+  .link-del:hover { color:var(--accent); }
+  .ai-output { background:var(--paper); border:1px solid var(--border); border-radius:10px; padding:16px; font-size:0.88rem; line-height:1.7; min-height:80px; color:var(--ink); white-space:pre-wrap; }
+  .ai-loader { display:none; align-items:center; gap:10px; color:var(--muted); font-size:0.88rem; padding:16px; }
+  .spinner { width:18px; height:18px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin 0.7s linear infinite; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .preview-phone { background:var(--ink); border-radius:28px; padding:6px; box-shadow:0 20px 60px rgba(0,0,0,0.2); }
+  .preview-inner { background:#fff; border-radius:23px; padding:24px 16px; min-height:400px; }
+  .preview-avatar { width:64px; height:64px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:50%; margin:0 auto 10px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.5rem; }
+  .preview-name { text-align:center; font-family:'Syne',sans-serif; font-weight:700; margin-bottom:6px; }
+  .preview-bio-txt { text-align:center; font-size:0.78rem; color:var(--muted); margin-bottom:16px; line-height:1.5; }
+  .preview-link-item { background:var(--paper); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px; font-size:0.8rem; font-weight:500; text-align:center; }
+  .upgrade-banner { background:linear-gradient(135deg,var(--accent),#ff8c5a); color:#fff; border-radius:14px; padding:24px; margin-bottom:24px; }
+  .upgrade-banner h3 { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:6px; }
+  .upgrade-banner p { font-size:0.85rem; opacity:0.9; margin-bottom:16px; }
+  .btn-upgrade { background:#fff; color:var(--accent); padding:10px 22px; border-radius:8px; font-size:0.88rem; font-weight:700; cursor:pointer; border:none; font-family:'DM Sans',sans-serif; transition:transform 0.15s; }
+  .btn-upgrade:hover { transform:translateY(-1px); }
+  .locked-feat { opacity:0.45; pointer-events:none; user-select:none; position:relative; }
+  .lock-icon { position:absolute; top:12px; right:12px; font-size:1rem; }
+
+  /* ─── FOOTER ─── */
+  .site-footer { background: #080808; color: rgba(245,240,232,0.5); padding: 80px 5% 36px; }
+  .footer-top { display: grid; grid-template-columns: 1.6fr 1fr 1.6fr; gap: 48px; max-width: 1100px; margin: 0 auto 64px; }
+  .footer-brand-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2.6rem; letter-spacing: -2px; color: var(--paper); line-height: 1; margin-bottom: 16px; }
+  .footer-brand-logo span { color: var(--accent); }
+  .footer-tagline { font-size: 0.88rem; line-height: 1.7; max-width: 260px; margin-bottom: 28px; }
+  .footer-socials { display: flex; gap: 12px; }
+  .social-btn { width: 38px; height: 38px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; transition: border-color 0.2s, background 0.2s; cursor: pointer; text-decoration: none; }
+  .social-btn:hover { border-color: var(--accent); background: rgba(255,77,28,0.1); }
+  .footer-col-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--paper); margin-bottom: 20px; }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-links a { text-decoration: none; color: rgba(245,240,232,0.5); font-size: 0.88rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--paper); }
+  .footer-newsletter p { font-size: 0.85rem; line-height: 1.65; margin-bottom: 18px; }
+  .newsletter-row { display: flex; gap: 0; }
+  .newsletter-row input { flex: 1; padding: 11px 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-right: none; border-radius: 8px 0 0 8px; color: var(--paper); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; outline: none; transition: border-color 0.2s; }
+  .newsletter-row input::placeholder { color: rgba(245,240,232,0.3); }
+  .newsletter-row input:focus { border-color: rgba(255,255,255,0.3); }
+  .newsletter-row button { padding: 11px 18px; background: var(--accent); color: #fff; border: none; border-radius: 0 8px 8px 0; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background 0.2s; white-space: nowrap; }
+  .newsletter-row button:hover { background: #e03a0a; }
+  .newsletter-note { font-size: 0.75rem; margin-top: 10px; opacity: 0.45; }
+  .footer-divider { max-width: 1100px; margin: 0 auto 28px; border: none; border-top: 1px solid rgba(255,255,255,0.07); }
+  .footer-bottom { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; }
+  .footer-bottom-links { display: flex; gap: 24px; }
+  .footer-bottom-links a { color: rgba(245,240,232,0.4); text-decoration: none; transition: color 0.2s; }
+  .footer-bottom-links a:hover { color: var(--paper); }
+  @media(max-width:768px){
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 36px; }
+    .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+  }
+  @media(max-width:480px){
+    .footer-top { grid-template-columns: 1fr; }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media(max-width:768px){
+    .hero-inner { grid-template-columns:1fr; }
+    .phone-mock { display:none; }
+    .features-grid { grid-template-columns:1fr; }
+    .pricing-grid { grid-template-columns:1fr; }
+    .steps { flex-direction:column; gap:32px; }
+    .step:not(:last-child)::after { display:none; }
+    .dash-grid { grid-template-columns:1fr; }
+    .nav-links { display:none; }
+  }
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<!-- ═══════════ LANDING PAGE ═══════════ -->
+<div id="landing">
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">Links<span>Flux</span></div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <button class="nav-cta" onclick="openModal('login')">Get Started Free</button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="badge"><span class="badge-dot"></span> Now with AI-powered bio writing</div>
+        <h1>One link.<br>Your whole<br><em>world.</em></h1>
+        <p class="hero-sub">Build a stunning bio link page in 2 minutes. Let AI write your bio, suggest your best links, and help you convert visitors into followers — automatically.</p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="openModal('signup')">Start for free →</button>
+          <button class="btn-ghost" onclick="document.getElementById('how').scrollIntoView()">See how it works</button>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="stat-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M11 2L12.4 7.6H18L13.3 10.8L14.7 16.4L11 13.2L7.3 16.4L8.7 10.8L4 7.6H9.6L11 2Z" stroke="#ff4d1c" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="stat-label">One link for everything you make</div>
+          </div>
+          <div>
+            <div class="stat-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 7h14M4 11h9M4 15h6" stroke="#ff4d1c" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M15 13l2.5 2.5L21 12" stroke="#ff4d1c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="stat-label">AI writes your bio so you don't have to</div>
+          </div>
+          <div>
+            <div class="stat-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 12a4 4 0 006.93 2.76l2.5-2.5a4 4 0 00-5.66-5.65l-1.37 1.36" stroke="#ff4d1c" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M13 10a4 4 0 00-6.93-2.76l-2.5 2.5a4 4 0 005.66 5.65l1.36-1.36" stroke="#ff4d1c" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="stat-label">Works on Instagram, TikTok, anywhere</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="phone-mock">
+          <div class="phone-inner">
+            <div class="phone-avatar">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16 4L18.2 12H26L19.9 16.4L22.1 24L16 19.6L9.9 24L12.1 16.4L6 12H13.8L16 4Z" fill="white" opacity="0.9"/>
+              </svg>
+            </div>
+            <div class="phone-name">Sarah Al-Mansoori</div>
+            <div class="phone-bio">Content creator & photographer 📸 Sharing beauty, culture & travel from Dubai 🇦🇪</div>
+            <div class="phone-link accent">My Photography Portfolio</div>
+            <div class="phone-link">Latest YouTube Video</div>
+            <div class="phone-link">Work with Me</div>
+            <div class="phone-link">My Presets Shop</div>
+            <div class="phone-ai-badge">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 1L7.1 4.4H10.5L7.7 6.4L8.8 9.8L6 7.8L3.2 9.8L4.3 6.4L1.5 4.4H4.9L6 1Z" fill="#ff4d1c"/>
+              </svg>
+              AI-written bio
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div style="max-width:1100px;margin:0 auto;">
+      <div class="section-label">Features</div>
+      <h2 class="section-title">Everything you need, nothing you don't</h2>
+      <p class="section-sub">Built for creators, freelancers, and small businesses who want results without the tech headache.</p>
+      <div class="features-grid">
+        <!-- AI Bio Writer -->
+        <div class="feat-card">
+          <div class="feat-icon" style="background:#fff0ec;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 3L13.5 8.5H19L14.5 11.5L16 17L12 14L8 17L9.5 11.5L5 8.5H10.5L12 3Z" stroke="#ff4d1c" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M19 19L21 21M4 21L6 19" stroke="#ff4d1c" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="feat-title">AI Bio Writer</div>
+          <div class="feat-desc">Describe yourself in a sentence. Our AI turns it into a compelling, conversion-optimized bio that sounds like you — only better.</div>
+        </div>
+        <!-- Unlimited Links -->
+        <div class="feat-card">
+          <div class="feat-icon" style="background:#e8f0ff;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" stroke="#1c6fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" stroke="#1c6fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="feat-title">Unlimited Links</div>
+          <div class="feat-desc">Add links to anything — YouTube, your shop, Calendly, WhatsApp. Drag to reorder. No limit on Pro.</div>
+        </div>
+        <!-- Analytics -->
+        <div class="feat-card">
+          <div class="feat-icon" style="background:#e6f9f2;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="12" width="4" height="9" rx="1" stroke="#00b07a" stroke-width="1.6"/>
+              <rect x="10" y="7" width="4" height="14" rx="1" stroke="#00b07a" stroke-width="1.6"/>
+              <rect x="17" y="3" width="4" height="18" rx="1" stroke="#00b07a" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <div class="feat-title">Analytics Summary</div>
+          <div class="feat-desc">See how many people visited your page, which links they clicked, and get an AI weekly digest of your performance.</div>
+        </div>
+        <!-- Themes -->
+        <div class="feat-card">
+          <div class="feat-icon" style="background:#fff9e6;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="9" stroke="#e6a817" stroke-width="1.6"/>
+              <circle cx="8.5" cy="10" r="1.5" fill="#e6a817"/>
+              <circle cx="15.5" cy="10" r="1.5" fill="#e6a817"/>
+              <circle cx="12" cy="15" r="1.5" fill="#e6a817"/>
+              <path d="M8.5 10L12 4L15.5 10L19.5 13L15.5 14L12 20L8.5 14L4.5 13L8.5 10Z" stroke="#e6a817" stroke-width="1.2" stroke-linejoin="round" opacity="0.35"/>
+            </svg>
+          </div>
+          <div class="feat-title">Beautiful Themes</div>
+          <div class="feat-desc">Choose from handcrafted themes or customize colors and fonts. Your page, your brand.</div>
+        </div>
+        <!-- Instant Page -->
+        <div class="feat-card">
+          <div class="feat-icon" style="background:#f0edff;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M13 2L4.5 13.5H12L11 22L19.5 10.5H12L13 2Z" stroke="#7c3aed" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="feat-title">Instant Page</div>
+          <div class="feat-desc">Go live in under 2 minutes. Share your link: linksflux.app/yourname — works everywhere.</div>
+        </div>
+        <!-- Agency -->
+        <div class="feat-card">
+          <div class="feat-icon" style="background:#fff0ec;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="7" width="18" height="13" rx="2" stroke="#ff4d1c" stroke-width="1.6"/>
+              <path d="M8 7V5a4 4 0 018 0v2" stroke="#ff4d1c" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="12" cy="13.5" r="2" stroke="#ff4d1c" stroke-width="1.4"/>
+              <path d="M8.5 20c.5-1.5 1.9-2.5 3.5-2.5s3 1 3.5 2.5" stroke="#ff4d1c" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="feat-title">Agency Workspaces</div>
+          <div class="feat-desc">Manage up to 10 client pages from one dashboard. White-label ready. Billed once, use everywhere.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how" style="background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div style="max-width:1100px;margin:0 auto;text-align:center;">
+      <div class="section-label">How it works</div>
+      <h2 class="section-title" style="margin:0 auto 16px;">Up and running in 3 steps</h2>
+      <p class="section-sub" style="margin:0 auto 56px;">No technical skills needed. Ever.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-title">Create your account</div>
+          <div class="step-desc">Sign up free with just your email. No credit card required.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-title">Add your links & let AI write your bio</div>
+          <div class="step-desc">Paste in your links. Hit generate. AI writes your bio in seconds.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-title">Share your page</div>
+          <div class="step-desc">Copy your unique URL and put it in your Instagram, TikTok, or anywhere.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing-section" id="pricing">
+    <div style="max-width:1100px;margin:0 auto;text-align:center;">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-title" style="margin:0 auto 12px;">Simple, honest pricing</h2>
+      <p class="section-sub" style="margin:0 auto 56px;">Start free. Upgrade when you're ready. Cancel anytime.</p>
+      <div class="pricing-grid">
+        <!-- FREE -->
+        <div class="price-card">
+          <div class="price-tier">Free</div>
+          <div class="price-amount">$0</div>
+          <div class="price-period">forever</div>
+          <ul class="price-feats">
+            <li>Up to 3 links</li>
+            <li>1 bio page</li>
+            <li>Basic themes</li>
+            <li>LinksFlux branding</li>
+          </ul>
+          <button class="btn-price" onclick="openModal('signup')">Start free</button>
+        </div>
+        <!-- PRO -->
+        <div class="price-card featured">
+          <div class="popular-tag">⭐ Most Popular</div>
+          <div class="price-tier">Pro</div>
+          <div class="price-amount">$9</div>
+          <div class="price-period">per month</div>
+          <ul class="price-feats">
+            <li>Unlimited links</li>
+            <li>AI bio writer</li>
+            <li>Click analytics</li>
+            <li>All themes + custom colors</li>
+            <li>No branding</li>
+          </ul>
+          <button class="btn-price" onclick="goToCheckout('pro')">Get Pro →</button>
+        </div>
+        <!-- AGENCY -->
+        <div class="price-card">
+          <div class="price-tier">Agency</div>
+          <div class="price-amount">$29</div>
+          <div class="price-period">per month</div>
+          <ul class="price-feats">
+            <li>Everything in Pro</li>
+            <li>10 client workspaces</li>
+            <li>AI analytics digest</li>
+            <li>Priority support</li>
+            <li>White-label ready</li>
+          </ul>
+          <button class="btn-price" onclick="goToCheckout('agency')">Get Agency →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-top">
+
+      <!-- Brand -->
+      <div>
+        <div class="footer-brand-logo">Links<span>Flux</span></div>
+        <p class="footer-tagline">Your whole world, one link. Build a page that works while you sleep.</p>
+        <div class="footer-socials">
+          <!-- X / Twitter -->
+          <a class="social-btn" href="#" aria-label="X">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9.14 6.77L14.38 1h-1.24L8.58 5.96 4.88 1H1l5.5 7.79L1 15h1.24l4.8-5.42L11.12 15H15L9.14 6.77zm-1.7 1.92-.56-.78-4.4-6.1h1.9l3.57 4.96.55.78 4.63 6.44h-1.9l-3.79-5.3z" fill="rgba(245,240,232,0.6)"/>
+            </svg>
+          </a>
+          <!-- Instagram -->
+          <a class="social-btn" href="#" aria-label="Instagram">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="1" y="1" width="14" height="14" rx="4" stroke="rgba(245,240,232,0.6)" stroke-width="1.5"/>
+              <circle cx="8" cy="8" r="3" stroke="rgba(245,240,232,0.6)" stroke-width="1.5"/>
+              <circle cx="11.5" cy="4.5" r="0.75" fill="rgba(245,240,232,0.6)"/>
+            </svg>
+          </a>
+          <!-- TikTok -->
+          <a class="social-btn" href="#" aria-label="TikTok">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M11.5 1.5c.28 1.38 1.1 2.18 2.5 2.3v2c-.9-.02-1.72-.3-2.5-.84v3.79c0 2.4-1.74 4.25-4.12 4.25-2.36 0-4.13-1.8-4.13-4.04 0-2.26 1.77-4.05 4.13-4.05.3 0 .58.03.86.08v2.1c-.27-.1-.56-.16-.86-.16-1.16 0-2.1.9-2.1 2.03 0 1.12.94 2.02 2.1 2.02 1.15 0 2.1-.9 2.1-2.02V1.5h2.02z" fill="rgba(245,240,232,0.6)"/>
+            </svg>
+          </a>
+          <!-- LinkedIn -->
+          <a class="social-btn" href="#" aria-label="LinkedIn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="1" y="1" width="14" height="14" rx="2.5" stroke="rgba(245,240,232,0.6)" stroke-width="1.5"/>
+              <path d="M4.5 6.5v5M4.5 4.5v.01M7.5 11.5V9c0-1 .5-2 1.5-2s1.5 1 1.5 2v2.5M7.5 6.5v1" stroke="rgba(245,240,232,0.6)" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div>
+        <div class="footer-col-title">Navigation</div>
+        <ul class="footer-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#" onclick="openModal('signup')">Get started free</a></li>
+        </ul>
+      </div>
+
+      <!-- Newsletter -->
+      <div class="footer-newsletter">
+        <div class="footer-col-title">Stay in the loop</div>
+        <p>Tips on growing your audience, new features, and creator tools — straight to your inbox. No spam.</p>
+        <div class="newsletter-row">
+          <input type="email" id="footerEmail" placeholder="your@email.com">
+          <button onclick="subscribeNewsletter()">Subscribe</button>
+        </div>
+        <div class="newsletter-note">No spam. Unsubscribe any time.</div>
+      </div>
+
+    </div>
+
+    <hr class="footer-divider">
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 LinksFlux. All rights reserved.</span>
+      <div class="footer-bottom-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="mailto:hello@linksflux.app">hello@linksflux.app</a>
+      </div>
+    </div>
+  </footer>
+
+</div><!-- /landing -->
+
+
+<!-- ═══════════ AUTH MODAL ═══════════ -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="msg" class="msg"></div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signupForm">
+      <div class="modal-title">Create your account</div>
+      <div class="modal-sub">Free forever. No credit card needed.</div>
+      <div class="form-group"><label>Full name</label><input type="text" id="su-name" placeholder="Sarah Al-Mansoori"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="su-email" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="su-pass" placeholder="Min. 6 characters"></div>
+      <button class="form-submit" onclick="handleSignup()">Create free account →</button>
+      <div class="form-toggle">Already have an account? <a onclick="toggleForm('login')">Sign in</a></div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm" style="display:none">
+      <div class="modal-title">Welcome back</div>
+      <div class="modal-sub">Sign in to your LinksFlux account.</div>
+      <div class="form-group"><label>Email</label><input type="email" id="li-email" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="li-pass" placeholder="Your password"></div>
+      <button class="form-submit" onclick="handleLogin()">Sign in →</button>
+      <div class="form-toggle">No account? <a onclick="toggleForm('signup')">Sign up free</a></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════ DASHBOARD ═══════════ -->
+<div id="dashboard">
+  <div class="dash-nav">
+    <div class="dash-logo">Links<span>Flux</span></div>
+    <div class="dash-user">
+      <span id="dashUserEmail"></span>
+      <span class="dash-plan" id="dashPlanBadge">FREE</span>
+      <button class="dash-signout" onclick="handleSignout()">Sign out</button>
+    </div>
+  </div>
+
+  <div class="dash-body">
+    <!-- Upgrade banner (shown for free users) -->
+    <div class="upgrade-banner" id="upgradeBanner">
+      <h3>✦ Unlock AI Bio Writing & More</h3>
+      <p>You're on the Free plan. Upgrade to Pro to get unlimited links, AI bio generation, analytics and no branding.</p>
+      <button class="btn-upgrade" onclick="goToCheckout('pro')">Upgrade to Pro — $9/mo</button>
+    </div>
+
+    <div class="dash-grid">
+      <!-- LEFT COLUMN -->
+      <div>
+        <!-- Profile -->
+        <div class="dash-card">
+          <div class="dash-card-title">👤 Your Profile</div>
+          <div class="form-group"><label>Display Name</label><input type="text" id="dName" placeholder="Your name"></div>
+          <div class="form-group"><label>Bio (or use AI below ↓)</label><textarea id="dBio" rows="3" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;resize:vertical;outline:none;" placeholder="Tell visitors who you are..."></textarea></div>
+          <button class="btn-sm" onclick="saveProfile()">Save profile</button>
+        </div>
+
+        <!-- AI Bio Writer -->
+        <div class="dash-card" id="aiBioCard">
+          <div class="dash-card-title">✦ AI Bio Writer <span class="badge-new">PRO</span></div>
+          <div id="aiBioLockOverlay" style="display:none;text-align:center;padding:20px 0;">
+            <div style="font-size:2rem;margin-bottom:8px;">🔒</div>
+            <div style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">AI Bio Writer is a Pro feature</div>
+            <button class="btn-sm" onclick="goToCheckout('pro')">Upgrade to Pro →</button>
+          </div>
+          <div id="aiBioInner">
+            <div class="form-group"><label>Describe yourself in one sentence</label><input type="text" id="aiPrompt" placeholder="e.g. I'm a Dubai-based food photographer and recipe creator"></div>
+            <button class="btn-sm" onclick="generateBio()">✦ Generate AI bio</button>
+            <div class="ai-loader" id="aiLoader"><div class="spinner"></div> Writing your bio...</div>
+            <div id="aiOutput" class="ai-output" style="margin-top:14px;display:none;"></div>
+            <button class="btn-sm outline" id="useAiBioBtn" style="margin-top:10px;display:none;" onclick="useAiBio()">Use this bio ↑</button>
+          </div>
+        </div>
+
+        <!-- Links -->
+        <div class="dash-card">
+          <div class="dash-card-title">🔗 Your Links <span id="linkCount" style="font-size:0.8rem;color:var(--muted);font-weight:400;"></span></div>
+          <div class="input-row">
+            <input type="text" id="newLinkTitle" placeholder="Label (e.g. My YouTube)">
+            <input type="url" id="newLinkUrl" placeholder="https://...">
+            <button class="btn-sm" onclick="addLink()">Add</button>
+          </div>
+          <ul class="links-list" id="linksList"></ul>
+          <div id="freeLinkWarn" style="font-size:0.8rem;color:var(--muted);margin-top:8px;display:none;">Free plan: max 3 links. <a style="color:var(--accent);cursor:pointer;" onclick="goToCheckout('pro')">Upgrade for unlimited →</a></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN — Preview -->
+      <div>
+        <div class="dash-card" style="position:sticky;top:90px;">
+          <div class="dash-card-title">👁 Live Preview</div>
+          <div class="preview-phone">
+            <div class="preview-inner">
+              <div class="preview-avatar" id="prevAvatar">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14 3L15.9 9.5H22.5L17.3 13.3L19.2 19.8L14 16L8.8 19.8L10.7 13.3L5.5 9.5H12.1L14 3Z" fill="white" opacity="0.9"/>
+            </svg>
+          </div>
+              <div class="preview-name" id="prevName">Your Name</div>
+              <div class="preview-bio-txt" id="prevBio">Your bio will appear here...</div>
+              <div id="prevLinks"></div>
+            </div>
+          </div>
+          <div style="margin-top:16px;padding:12px;background:var(--paper);border-radius:8px;border:1px solid var(--border);">
+            <div style="font-size:0.78rem;color:var(--muted);margin-bottom:4px;">Your page URL</div>
+            <div style="font-size:0.88rem;font-weight:600;color:var(--accent2);">linksflux.app/<span id="slugPreview">yourname</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ══════════════════════════════════
+// STATE
+// ══════════════════════════════════
+let currentUser = null;
+let userPlan = 'free'; // free | pro | agency
+let links = [];
+let profileName = '';
+let profileBio = '';
+let generatedBio = '';
+
+// Lemon Squeezy checkout URLs — replace these with your real LS URLs
+const CHECKOUT_URLS = {
+  pro:    'https://linksflux.lemonsqueezy.com/checkout/buy/20c9cbfb-0e75-4caa-88df-16f3597c57c7',
+  agency: 'https://linksflux.lemonsqueezy.com/checkout/buy/786f1cbc-7755-462e-a768-0d3bcb7909d6'
+};
+
+// ══════════════════════════════════
+// LOCAL STORAGE AUTH (simple — swap Supabase for production)
+// ══════════════════════════════════
+// Supabase client
+const supabase = window.supabase.createClient(
+  'https://yybjauvwvzihnvqgheuy.supabase.co',       // e.g. https://xyzxyz.supabase.co
+  'sb_publishable_GS0VrDUi5MUh7ItDiLQ38Q_lvEeKqd5'    // the long eyJ... string
+);
+
+async function handleSignup() {
+  const name  = document.getElementById('su-name').value.trim();
+  const email = document.getElementById('su-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('su-pass').value;
+  if (!name || !email || !pass) return showMsg('Please fill in all fields.', 'error');
+  if (pass.length < 6) return showMsg('Password must be at least 6 characters.', 'error');
+
+  const { data, error } = await supabase.auth.signUp({ email, password: pass });
+  if (error) return showMsg(error.message, 'error');
+
+  // Save profile row
+  await supabase.from('profiles').insert({ id: data.user.id, email, name, plan: 'free', links: [], bio: '' });
+  closeModal();
+  loadDashboard(email);
+}
+
+async function handleLogin() {
+  const email = document.getElementById('li-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('li-pass').value;
+  if (!email || !pass) return showMsg('Please fill in all fields.', 'error');
+
+  const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
+  if (error) return showMsg('Invalid email or password.', 'error');
+  closeModal();
+  loadDashboard(email);
+}
+
+async function handleSignout() {
+  await supabase.auth.signOut();
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('landing').style.display = 'block';
+}
+
+async function getUserData(email) {
+  const { data } = await supabase.from('profiles').select('*').eq('email', email).single();
+  return data || { links: [], name: '', bio: '', plan: 'free' };
+}
+
+async function saveUserData(email, updated) {
+  await supabase.from('profiles').update(updated).eq('email', email);
+}
+
+// ══════════════════════════════════
+// MODAL
+// ══════════════════════════════════
+function openModal(type) {
+  document.getElementById('authModal').classList.add('active');
+  toggleForm(type);
+  clearMsg();
+}
+function closeModal() { document.getElementById('authModal').classList.remove('active'); }
+function toggleForm(type) {
+  document.getElementById('signupForm').style.display = type === 'signup' ? 'block' : 'none';
+  document.getElementById('loginForm').style.display  = type === 'login'  ? 'block' : 'none';
+  clearMsg();
+}
+function showMsg(text, type) {
+  const el = document.getElementById('msg');
+  el.textContent = text;
+  el.className = 'msg ' + type;
+}
+function clearMsg() {
+  const el = document.getElementById('msg');
+  el.className = 'msg';
+  el.textContent = '';
+}
+
+// ══════════════════════════════════
+// AUTH HANDLERS
+// ══════════════════════════════════
+function handleSignup() {
+  const name  = document.getElementById('su-name').value.trim();
+  const email = document.getElementById('su-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('su-pass').value;
+  if (!name || !email || !pass) return showMsg('Please fill in all fields.', 'error');
+  if (pass.length < 6) return showMsg('Password must be at least 6 characters.', 'error');
+  const users = getUsers();
+  if (users[email]) return showMsg('Email already registered. Please sign in.', 'error');
+  // Simple hash (not for real production — use Supabase auth in production)
+  users[email] = { pass: btoa(pass), name };
+  saveUsers(users);
+  saveUserData(email, { links: [], name, bio: '', plan: 'free' });
+  setSession({ email, name });
+  closeModal();
+  loadDashboard(email);
+}
+
+function handleLogin() {
+  const email = document.getElementById('li-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('li-pass').value;
+  if (!email || !pass) return showMsg('Please fill in all fields.', 'error');
+  const users = getUsers();
+  if (!users[email] || users[email].pass !== btoa(pass)) return showMsg('Invalid email or password.', 'error');
+  setSession({ email, name: users[email].name });
+  closeModal();
+  loadDashboard(email);
+}
+
+function handleSignout() {
+  clearSession();
+  currentUser = null;
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('landing').style.display = 'block';
+}
+
+// ══════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════
+function loadDashboard(email) {
+  currentUser = email;
+  const data = getUserData(email);
+  links       = data.links || [];
+  profileName = data.name  || '';
+  profileBio  = data.bio   || '';
+  userPlan    = data.plan  || 'free';
+
+  // Check URL for plan upgrade callback from Lemon Squeezy
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('plan')) {
+    const plan = urlParams.get('plan');
+    if (['pro','agency'].includes(plan)) {
+      userPlan = plan;
+      data.plan = plan;
+      saveUserData(email, data);
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }
+
+  document.getElementById('landing').style.display   = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('dashUserEmail').textContent = email;
+  document.getElementById('dashPlanBadge').textContent = userPlan.toUpperCase();
+  document.getElementById('dName').value = profileName;
+  document.getElementById('dBio').value  = profileBio;
+
+  // Plan UI
+  const isPro = userPlan === 'pro' || userPlan === 'agency';
+  document.getElementById('upgradeBanner').style.display = isPro ? 'none' : 'block';
+  document.getElementById('aiBioLockOverlay').style.display = isPro ? 'none' : 'block';
+  document.getElementById('aiBioInner').style.display       = isPro ? 'block' : 'none';
+
+  renderLinks();
+  renderPreview();
+}
+
+function saveProfile() {
+  profileName = document.getElementById('dName').value.trim();
+  profileBio  = document.getElementById('dBio').value.trim();
+  const data  = getUserData(currentUser);
+  data.name = profileName;
+  data.bio  = profileBio;
+  saveUserData(currentUser, data);
+  renderPreview();
+  alert('Profile saved ✓');
+}
+
+// ══════════════════════════════════
+// LINKS
+// ══════════════════════════════════
+function addLink() {
+  const title = document.getElementById('newLinkTitle').value.trim();
+  const url   = document.getElementById('newLinkUrl').value.trim();
+  if (!title || !url) return alert('Please enter both a label and a URL.');
+  if (!url.startsWith('http')) return alert('URL must start with http:// or https://');
+  const isPro = userPlan === 'pro' || userPlan === 'agency';
+  if (!isPro && links.length >= 3) {
+    document.getElementById('freeLinkWarn').style.display = 'block';
+    return;
+  }
+  links.push({ id: Date.now(), title, url });
+  document.getElementById('newLinkTitle').value = '';
+  document.getElementById('newLinkUrl').value   = '';
+  persistLinks();
+  renderLinks();
+  renderPreview();
+}
+
+function deleteLink(id) {
+  links = links.filter(l => l.id !== id);
+  persistLinks();
+  renderLinks();
+  renderPreview();
+}
+
+function persistLinks() {
+  const data  = getUserData(currentUser);
+  data.links  = links;
+  saveUserData(currentUser, data);
+}
+
+function renderLinks() {
+  const el = document.getElementById('linksList');
+  const isPro = userPlan === 'pro' || userPlan === 'agency';
+  document.getElementById('linkCount').textContent = isPro ? `(${links.length})` : `(${links.length}/3)`;
+  document.getElementById('freeLinkWarn').style.display = (!isPro && links.length >= 3) ? 'block' : 'none';
+  el.innerHTML = links.map(l => `
+    <li class="link-item">
+      <div>
+        <div style="font-size:0.85rem;font-weight:500;">${escHtml(l.title)}</div>
+        <div class="link-url">${escHtml(l.url)}</div>
+      </div>
+      <button class="link-del" onclick="deleteLink(${l.id})" title="Remove">✕</button>
+    </li>
+  `).join('');
+}
+
+// ══════════════════════════════════
+// AI BIO — calls Claude API
+// ══════════════════════════════════
+const res = await fetch('/.netlify/functions/generate-bio', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ prompt })
+});
+const data = await res.json();
+generatedBio = data.bio || '';
+
+function useAiBio() {
+  document.getElementById('dBio').value = generatedBio;
+  profileBio = generatedBio;
+  renderPreview();
+  alert('Bio applied! Hit "Save profile" to keep it.');
+}
+
+// ══════════════════════════════════
+// PREVIEW
+// ══════════════════════════════════
+function renderPreview() {
+  document.getElementById('prevName').textContent = profileName || 'Your Name';
+  document.getElementById('prevBio').textContent  = profileBio  || 'Your bio will appear here...';
+  const avatarEl = document.getElementById('prevAvatar');
+  if (profileName) {
+    avatarEl.innerHTML = `<span style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:#fff;">${profileName[0].toUpperCase()}</span>`;
+  } else {
+    avatarEl.innerHTML = `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 3L15.9 9.5H22.5L17.3 13.3L19.2 19.8L14 16L8.8 19.8L10.7 13.3L5.5 9.5H12.1L14 3Z" fill="white" opacity="0.9"/></svg>`;
+  }
+  document.getElementById('slugPreview').textContent = profileName ? profileName.toLowerCase().replace(/\s+/g,'-') : 'yourname';
+  const linksEl = document.getElementById('prevLinks');
+  linksEl.innerHTML = links.map(l =>
+    `<div class="preview-link-item">${escHtml(l.title)}</div>`
+  ).join('');
+}
+
+// ══════════════════════════════════
+// PAYMENTS — Lemon Squeezy
+// ══════════════════════════════════
+function goToCheckout(plan) {
+  // Append email as prefill and success redirect with ?plan= so we can detect it
+  const base   = CHECKOUT_URLS[plan];
+  const email  = currentUser || '';
+  const return_url = encodeURIComponent(window.location.href.split('?')[0] + '?plan=' + plan);
+  // Open LS checkout with email pre-filled and a redirect URL
+  const url = `${base}?checkout[email]=${encodeURIComponent(email)}&checkout[custom][plan]=${plan}`;
+  window.open(url, '_blank');
+  // Show optimistic upgrade note
+  if (currentUser) {
+    alert(`Completing payment in a new tab.\n\nAfter paying, come back and refresh this page — your plan will update to ${plan.toUpperCase()}.`);
+  }
+}
+
+// ══════════════════════════════════
+// HELPERS
+// ══════════════════════════════════
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════════
+// NEWSLETTER
+// ══════════════════════════════════
+function subscribeNewsletter() {
+  const input = document.getElementById('footerEmail');
+  const email = input.value.trim();
+  if (!email || !email.includes('@')) {
+    alert('Please enter a valid email address.');
+    return;
+  }
+  // Store locally (replace with your email service: Mailchimp, ConvertKit, etc.)
+  const subs = JSON.parse(localStorage.getItem('ls_subscribers') || '[]');
+  if (subs.includes(email)) { alert('You\'re already subscribed!'); return; }
+  subs.push(email);
+  localStorage.setItem('ls_subscribers', JSON.stringify(subs));
+  input.value = '';
+  alert('You\'re in! We\'ll be in touch.');
+}
+
+// ══════════════════════════════════
+// AUTO-LOGIN
+// ══════════════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  const { data } = await supabase.auth.getSession();
+  if (data.session?.user?.email) {
+    loadDashboard(data.session.user.email);
+  }
+});
+</script>
+</body>
+</html>
