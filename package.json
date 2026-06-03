@@ -1,0 +1,24 @@
+{
+  "name": "linksflux",
+  "version": "1.0.0",
+  "description": "��#\u0000 \u0000L\u0000i\u0000n\u0000k\u0000s\u0000F\u0000l\u0000u\u0000x\u0000\r\u0000 \u0000",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EssHamza23/LinksFlux.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/EssHamza23/LinksFlux/issues"
+  },
+  "homepage": "https://github.com/EssHamza23/LinksFlux#readme",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.100.1"
+  }
+}
