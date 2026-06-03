@@ -686,227 +686,182 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-// ══════════════════════════════════
-// STATE
-// ══════════════════════════════════
-let currentUser = null;
-let userPlan = 'free'; // free | pro | agency
-let links = [];
-let profileName = '';
-let profileBio = '';
-let generatedBio = '';
+  // ══════════════════════════════════
+  // STATE
+  // ══════════════════════════════════
+  let currentUser = null;
+  let userPlan = 'free';
+  let links = [];
+  let profileName = '';
+  let profileBio = '';
+  let generatedBio = '';
 
-// Lemon Squeezy checkout URLs — replace these with your real LS URLs
-const CHECKOUT_URLS = {
-  pro:    'https://linksflux.lemonsqueezy.com/checkout/buy/20c9cbfb-0e75-4caa-88df-16f3597c57c7',
-  agency: 'https://linksflux.lemonsqueezy.com/checkout/buy/786f1cbc-7755-462e-a768-0d3bcb7909d6'
-};
+  const CHECKOUT_URLS = {
+    pro:    'https://linksflux.lemonsqueezy.com/checkout/buy/20c9cbfb-0e75-4caa-88df-16f3597c57c7',
+    agency: 'https://linksflux.lemonsqueezy.com/checkout/buy/786f1cbc-7755-462e-a768-0d3bcb7909d6'
+  };
 
-// ══════════════════════════════════
-// LOCAL STORAGE AUTH (simple — swap Supabase for production)
-// ══════════════════════════════════
-// Supabase client
-const supabase = window.supabase.createClient(
-  'https://yybjauvwvzihnvqgheuy.supabase.co',       // e.g. https://xyzxyz.supabase.co
-  'sb_publishable_GS0VrDUi5MUh7ItDiLQ38Q_lvEeKqd5'    // the long eyJ... string
-);
+  // ══════════════════════════════════
+  // SUPABASE
+  // ══════════════════════════════════
+  const supabase = window.supabase.createClient(
+          'https://yybjauvwvzihnvqgheuy.supabase.co',
+          'sb_publishable_GS0VrDUi5MUh7ItDiLQ38Q_lvEeKqd5'
+  );
 
-async function handleSignup() {
-  const name  = document.getElementById('su-name').value.trim();
-  const email = document.getElementById('su-email').value.trim().toLowerCase();
-  const pass  = document.getElementById('su-pass').value;
-  if (!name || !email || !pass) return showMsg('Please fill in all fields.', 'error');
-  if (pass.length < 6) return showMsg('Password must be at least 6 characters.', 'error');
+  async function getUserData(email) {
+    const { data } = await supabase.from('profiles').select('*').eq('email', email).single();
+    return data || { links: [], name: '', bio: '', plan: 'free' };
+  }
 
-  const { data, error } = await supabase.auth.signUp({ email, password: pass });
-  if (error) return showMsg(error.message, 'error');
+  async function saveUserData(email, updated) {
+    await supabase.from('profiles').update(updated).eq('email', email);
+  }
 
-  // Save profile row
-  await supabase.from('profiles').insert({ id: data.user.id, email, name, plan: 'free', links: [], bio: '' });
-  closeModal();
-  loadDashboard(email);
-}
+  // ══════════════════════════════════
+  // MODAL
+  // ══════════════════════════════════
+  function openModal(type) {
+    document.getElementById('authModal').classList.add('active');
+    toggleForm(type);
+    clearMsg();
+  }
+  function closeModal() { document.getElementById('authModal').classList.remove('active'); }
+  function toggleForm(type) {
+    document.getElementById('signupForm').style.display = type === 'signup' ? 'block' : 'none';
+    document.getElementById('loginForm').style.display  = type === 'login'  ? 'block' : 'none';
+    clearMsg();
+  }
+  function showMsg(text, type) {
+    const el = document.getElementById('msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+  function clearMsg() {
+    const el = document.getElementById('msg');
+    el.className = 'msg';
+    el.textContent = '';
+  }
 
-async function handleLogin() {
-  const email = document.getElementById('li-email').value.trim().toLowerCase();
-  const pass  = document.getElementById('li-pass').value;
-  if (!email || !pass) return showMsg('Please fill in all fields.', 'error');
+  // ══════════════════════════════════
+  // AUTH
+  // ══════════════════════════════════
+  async function handleSignup() {
+    const name  = document.getElementById('su-name').value.trim();
+    const email = document.getElementById('su-email').value.trim().toLowerCase();
+    const pass  = document.getElementById('su-pass').value;
+    if (!name || !email || !pass) return showMsg('Please fill in all fields.', 'error');
+    if (pass.length < 6) return showMsg('Password must be at least 6 characters.', 'error');
 
-  const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
-  if (error) return showMsg('Invalid email or password.', 'error');
-  closeModal();
-  loadDashboard(email);
-}
+    const { data, error } = await supabase.auth.signUp({ email, password: pass });
+    if (error) return showMsg(error.message, 'error');
 
-async function handleSignout() {
-  await supabase.auth.signOut();
-  document.getElementById('dashboard').style.display = 'none';
-  document.getElementById('landing').style.display = 'block';
-}
+    await supabase.from('profiles').insert({ id: data.user.id, email, name, plan: 'free', links: [], bio: '' });
+    closeModal();
+    loadDashboard(email);
+  }
 
-async function getUserData(email) {
-  const { data } = await supabase.from('profiles').select('*').eq('email', email).single();
-  return data || { links: [], name: '', bio: '', plan: 'free' };
-}
+  async function handleLogin() {
+    const email = document.getElementById('li-email').value.trim().toLowerCase();
+    const pass  = document.getElementById('li-pass').value;
+    if (!email || !pass) return showMsg('Please fill in all fields.', 'error');
 
-async function saveUserData(email, updated) {
-  await supabase.from('profiles').update(updated).eq('email', email);
-}
+    const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
+    if (error) return showMsg('Invalid email or password.', 'error');
+    closeModal();
+    loadDashboard(email);
+  }
 
-// ══════════════════════════════════
-// MODAL
-// ══════════════════════════════════
-function openModal(type) {
-  document.getElementById('authModal').classList.add('active');
-  toggleForm(type);
-  clearMsg();
-}
-function closeModal() { document.getElementById('authModal').classList.remove('active'); }
-function toggleForm(type) {
-  document.getElementById('signupForm').style.display = type === 'signup' ? 'block' : 'none';
-  document.getElementById('loginForm').style.display  = type === 'login'  ? 'block' : 'none';
-  clearMsg();
-}
-function showMsg(text, type) {
-  const el = document.getElementById('msg');
-  el.textContent = text;
-  el.className = 'msg ' + type;
-}
-function clearMsg() {
-  const el = document.getElementById('msg');
-  el.className = 'msg';
-  el.textContent = '';
-}
+  async function handleSignout() {
+    await supabase.auth.signOut();
+    currentUser = null;
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('landing').style.display = 'block';
+  }
 
-// ══════════════════════════════════
-// AUTH HANDLERS
-// ══════════════════════════════════
-function handleSignup() {
-  const name  = document.getElementById('su-name').value.trim();
-  const email = document.getElementById('su-email').value.trim().toLowerCase();
-  const pass  = document.getElementById('su-pass').value;
-  if (!name || !email || !pass) return showMsg('Please fill in all fields.', 'error');
-  if (pass.length < 6) return showMsg('Password must be at least 6 characters.', 'error');
-  const users = getUsers();
-  if (users[email]) return showMsg('Email already registered. Please sign in.', 'error');
-  // Simple hash (not for real production — use Supabase auth in production)
-  users[email] = { pass: btoa(pass), name };
-  saveUsers(users);
-  saveUserData(email, { links: [], name, bio: '', plan: 'free' });
-  setSession({ email, name });
-  closeModal();
-  loadDashboard(email);
-}
+  // ══════════════════════════════════
+  // DASHBOARD
+  // ══════════════════════════════════
+  async function loadDashboard(email) {
+    currentUser = email;
+    const data = await getUserData(email);
+    links       = data.links || [];
+    profileName = data.name  || '';
+    profileBio  = data.bio   || '';
+    userPlan    = data.plan  || 'free';
 
-function handleLogin() {
-  const email = document.getElementById('li-email').value.trim().toLowerCase();
-  const pass  = document.getElementById('li-pass').value;
-  if (!email || !pass) return showMsg('Please fill in all fields.', 'error');
-  const users = getUsers();
-  if (!users[email] || users[email].pass !== btoa(pass)) return showMsg('Invalid email or password.', 'error');
-  setSession({ email, name: users[email].name });
-  closeModal();
-  loadDashboard(email);
-}
-
-function handleSignout() {
-  clearSession();
-  currentUser = null;
-  document.getElementById('dashboard').style.display = 'none';
-  document.getElementById('landing').style.display = 'block';
-}
-
-// ══════════════════════════════════
-// DASHBOARD
-// ══════════════════════════════════
-function loadDashboard(email) {
-  currentUser = email;
-  const data = getUserData(email);
-  links       = data.links || [];
-  profileName = data.name  || '';
-  profileBio  = data.bio   || '';
-  userPlan    = data.plan  || 'free';
-
-  // Check URL for plan upgrade callback from Lemon Squeezy
-  const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('plan')) {
-    const plan = urlParams.get('plan');
-    if (['pro','agency'].includes(plan)) {
-      userPlan = plan;
-      data.plan = plan;
-      saveUserData(email, data);
-      window.history.replaceState({}, '', window.location.pathname);
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('plan')) {
+      const plan = urlParams.get('plan');
+      if (['pro','agency'].includes(plan)) {
+        userPlan = plan;
+        await saveUserData(email, { ...data, plan });
+        window.history.replaceState({}, '', window.location.pathname);
+      }
     }
+
+    document.getElementById('landing').style.display    = 'none';
+    document.getElementById('dashboard').style.display  = 'block';
+    document.getElementById('dashUserEmail').textContent = email;
+    document.getElementById('dashPlanBadge').textContent = userPlan.toUpperCase();
+    document.getElementById('dName').value = profileName;
+    document.getElementById('dBio').value  = profileBio;
+
+    const isPro = userPlan === 'pro' || userPlan === 'agency';
+    document.getElementById('upgradeBanner').style.display    = isPro ? 'none' : 'block';
+    document.getElementById('aiBioLockOverlay').style.display = isPro ? 'none' : 'block';
+    document.getElementById('aiBioInner').style.display       = isPro ? 'block' : 'none';
+
+    renderLinks();
+    renderPreview();
   }
 
-  document.getElementById('landing').style.display   = 'none';
-  document.getElementById('dashboard').style.display = 'block';
-  document.getElementById('dashUserEmail').textContent = email;
-  document.getElementById('dashPlanBadge').textContent = userPlan.toUpperCase();
-  document.getElementById('dName').value = profileName;
-  document.getElementById('dBio').value  = profileBio;
-
-  // Plan UI
-  const isPro = userPlan === 'pro' || userPlan === 'agency';
-  document.getElementById('upgradeBanner').style.display = isPro ? 'none' : 'block';
-  document.getElementById('aiBioLockOverlay').style.display = isPro ? 'none' : 'block';
-  document.getElementById('aiBioInner').style.display       = isPro ? 'block' : 'none';
-
-  renderLinks();
-  renderPreview();
-}
-
-function saveProfile() {
-  profileName = document.getElementById('dName').value.trim();
-  profileBio  = document.getElementById('dBio').value.trim();
-  const data  = getUserData(currentUser);
-  data.name = profileName;
-  data.bio  = profileBio;
-  saveUserData(currentUser, data);
-  renderPreview();
-  alert('Profile saved ✓');
-}
-
-// ══════════════════════════════════
-// LINKS
-// ══════════════════════════════════
-function addLink() {
-  const title = document.getElementById('newLinkTitle').value.trim();
-  const url   = document.getElementById('newLinkUrl').value.trim();
-  if (!title || !url) return alert('Please enter both a label and a URL.');
-  if (!url.startsWith('http')) return alert('URL must start with http:// or https://');
-  const isPro = userPlan === 'pro' || userPlan === 'agency';
-  if (!isPro && links.length >= 3) {
-    document.getElementById('freeLinkWarn').style.display = 'block';
-    return;
+  async function saveProfile() {
+    profileName = document.getElementById('dName').value.trim();
+    profileBio  = document.getElementById('dBio').value.trim();
+    await saveUserData(currentUser, { name: profileName, bio: profileBio });
+    renderPreview();
+    alert('Profile saved ✓');
   }
-  links.push({ id: Date.now(), title, url });
-  document.getElementById('newLinkTitle').value = '';
-  document.getElementById('newLinkUrl').value   = '';
-  persistLinks();
-  renderLinks();
-  renderPreview();
-}
 
-function deleteLink(id) {
-  links = links.filter(l => l.id !== id);
-  persistLinks();
-  renderLinks();
-  renderPreview();
-}
+  // ══════════════════════════════════
+  // LINKS
+  // ══════════════════════════════════
+  async function addLink() {
+    const title = document.getElementById('newLinkTitle').value.trim();
+    const url   = document.getElementById('newLinkUrl').value.trim();
+    if (!title || !url) return alert('Please enter both a label and a URL.');
+    if (!url.startsWith('http')) return alert('URL must start with http:// or https://');
+    const isPro = userPlan === 'pro' || userPlan === 'agency';
+    if (!isPro && links.length >= 3) {
+      document.getElementById('freeLinkWarn').style.display = 'block';
+      return;
+    }
+    links.push({ id: Date.now(), title, url });
+    document.getElementById('newLinkTitle').value = '';
+    document.getElementById('newLinkUrl').value   = '';
+    await persistLinks();
+    renderLinks();
+    renderPreview();
+  }
 
-function persistLinks() {
-  const data  = getUserData(currentUser);
-  data.links  = links;
-  saveUserData(currentUser, data);
-}
+  async function deleteLink(id) {
+    links = links.filter(l => l.id !== id);
+    await persistLinks();
+    renderLinks();
+    renderPreview();
+  }
 
-function renderLinks() {
-  const el = document.getElementById('linksList');
-  const isPro = userPlan === 'pro' || userPlan === 'agency';
-  document.getElementById('linkCount').textContent = isPro ? `(${links.length})` : `(${links.length}/3)`;
-  document.getElementById('freeLinkWarn').style.display = (!isPro && links.length >= 3) ? 'block' : 'none';
-  el.innerHTML = links.map(l => `
+  async function persistLinks() {
+    await saveUserData(currentUser, { links });
+  }
+
+  function renderLinks() {
+    const el = document.getElementById('linksList');
+    const isPro = userPlan === 'pro' || userPlan === 'agency';
+    document.getElementById('linkCount').textContent = isPro ? `(${links.length})` : `(${links.length}/3)`;
+    document.getElementById('freeLinkWarn').style.display = (!isPro && links.length >= 3) ? 'block' : 'none';
+    el.innerHTML = links.map(l => `
     <li class="link-item">
       <div>
         <div style="font-size:0.85rem;font-weight:500;">${escHtml(l.title)}</div>
@@ -915,97 +870,104 @@ function renderLinks() {
       <button class="link-del" onclick="deleteLink(${l.id})" title="Remove">✕</button>
     </li>
   `).join('');
-}
-
-// ══════════════════════════════════
-// AI BIO — calls Claude API
-// ══════════════════════════════════
-const res = await fetch('/.netlify/functions/generate-bio', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ prompt })
-});
-const data = await res.json();
-generatedBio = data.bio || '';
-
-function useAiBio() {
-  document.getElementById('dBio').value = generatedBio;
-  profileBio = generatedBio;
-  renderPreview();
-  alert('Bio applied! Hit "Save profile" to keep it.');
-}
-
-// ══════════════════════════════════
-// PREVIEW
-// ══════════════════════════════════
-function renderPreview() {
-  document.getElementById('prevName').textContent = profileName || 'Your Name';
-  document.getElementById('prevBio').textContent  = profileBio  || 'Your bio will appear here...';
-  const avatarEl = document.getElementById('prevAvatar');
-  if (profileName) {
-    avatarEl.innerHTML = `<span style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:#fff;">${profileName[0].toUpperCase()}</span>`;
-  } else {
-    avatarEl.innerHTML = `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 3L15.9 9.5H22.5L17.3 13.3L19.2 19.8L14 16L8.8 19.8L10.7 13.3L5.5 9.5H12.1L14 3Z" fill="white" opacity="0.9"/></svg>`;
   }
-  document.getElementById('slugPreview').textContent = profileName ? profileName.toLowerCase().replace(/\s+/g,'-') : 'yourname';
-  const linksEl = document.getElementById('prevLinks');
-  linksEl.innerHTML = links.map(l =>
-    `<div class="preview-link-item">${escHtml(l.title)}</div>`
-  ).join('');
-}
 
-// ══════════════════════════════════
-// PAYMENTS — Lemon Squeezy
-// ══════════════════════════════════
-function goToCheckout(plan) {
-  // Append email as prefill and success redirect with ?plan= so we can detect it
-  const base   = CHECKOUT_URLS[plan];
-  const email  = currentUser || '';
-  const return_url = encodeURIComponent(window.location.href.split('?')[0] + '?plan=' + plan);
-  // Open LS checkout with email pre-filled and a redirect URL
-  const url = `${base}?checkout[email]=${encodeURIComponent(email)}&checkout[custom][plan]=${plan}`;
-  window.open(url, '_blank');
-  // Show optimistic upgrade note
-  if (currentUser) {
-    alert(`Completing payment in a new tab.\n\nAfter paying, come back and refresh this page — your plan will update to ${plan.toUpperCase()}.`);
+  // ══════════════════════════════════
+  // AI BIO
+  // ══════════════════════════════════
+  async function generateBio() {
+    const prompt = document.getElementById('aiPrompt').value.trim();
+    if (!prompt) return alert('Please describe yourself first.');
+    document.getElementById('aiLoader').style.display = 'flex';
+    document.getElementById('aiOutput').style.display = 'none';
+    document.getElementById('useAiBioBtn').style.display = 'none';
+    try {
+      const res = await fetch('/.netlify/functions/generate-bio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt })
+      });
+      const data = await res.json();
+      generatedBio = data.bio || '';
+      document.getElementById('aiOutput').textContent = generatedBio;
+      document.getElementById('aiOutput').style.display = 'block';
+      document.getElementById('useAiBioBtn').style.display = 'inline-block';
+    } catch(e) {
+      alert('AI generation failed. Check your connection and try again.');
+    }
+    document.getElementById('aiLoader').style.display = 'none';
   }
-}
 
-// ══════════════════════════════════
-// HELPERS
-// ══════════════════════════════════
-function escHtml(s) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-// ══════════════════════════════════
-// NEWSLETTER
-// ══════════════════════════════════
-function subscribeNewsletter() {
-  const input = document.getElementById('footerEmail');
-  const email = input.value.trim();
-  if (!email || !email.includes('@')) {
-    alert('Please enter a valid email address.');
-    return;
+  function useAiBio() {
+    document.getElementById('dBio').value = generatedBio;
+    profileBio = generatedBio;
+    renderPreview();
+    alert('Bio applied! Hit "Save profile" to keep it.');
   }
-  // Store locally (replace with your email service: Mailchimp, ConvertKit, etc.)
-  const subs = JSON.parse(localStorage.getItem('ls_subscribers') || '[]');
-  if (subs.includes(email)) { alert('You\'re already subscribed!'); return; }
-  subs.push(email);
-  localStorage.setItem('ls_subscribers', JSON.stringify(subs));
-  input.value = '';
-  alert('You\'re in! We\'ll be in touch.');
-}
 
-// ══════════════════════════════════
-// AUTO-LOGIN
-// ══════════════════════════════════
-window.addEventListener('DOMContentLoaded', async () => {
-  const { data } = await supabase.auth.getSession();
-  if (data.session?.user?.email) {
-    loadDashboard(data.session.user.email);
+  // ══════════════════════════════════
+  // PREVIEW
+  // ══════════════════════════════════
+  function renderPreview() {
+    document.getElementById('prevName').textContent = profileName || 'Your Name';
+    document.getElementById('prevBio').textContent  = profileBio  || 'Your bio will appear here...';
+    const avatarEl = document.getElementById('prevAvatar');
+    if (profileName) {
+      avatarEl.innerHTML = `<span style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:#fff;">${profileName[0].toUpperCase()}</span>`;
+    } else {
+      avatarEl.innerHTML = `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 3L15.9 9.5H22.5L17.3 13.3L19.2 19.8L14 16L8.8 19.8L10.7 13.3L5.5 9.5H12.1L14 3Z" fill="white" opacity="0.9"/></svg>`;
+    }
+    document.getElementById('slugPreview').textContent = profileName ? profileName.toLowerCase().replace(/\s+/g,'-') : 'yourname';
+    const linksEl = document.getElementById('prevLinks');
+    linksEl.innerHTML = links.map(l =>
+            `<div class="preview-link-item">${escHtml(l.title)}</div>`
+    ).join('');
   }
-});
+
+  // ══════════════════════════════════
+  // PAYMENTS
+  // ══════════════════════════════════
+  function goToCheckout(plan) {
+    const base  = CHECKOUT_URLS[plan];
+    const email = currentUser || '';
+    const url   = `${base}?checkout[email]=${encodeURIComponent(email)}&checkout[custom][plan]=${plan}`;
+    window.open(url, '_blank');
+    if (currentUser) {
+      alert(`Completing payment in a new tab.\n\nAfter paying, come back and refresh — your plan will update to ${plan.toUpperCase()}.`);
+    }
+  }
+
+  // ══════════════════════════════════
+  // HELPERS
+  // ══════════════════════════════════
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ══════════════════════════════════
+  // NEWSLETTER
+  // ══════════════════════════════════
+  function subscribeNewsletter() {
+    const input = document.getElementById('footerEmail');
+    const email = input.value.trim();
+    if (!email || !email.includes('@')) { alert('Please enter a valid email address.'); return; }
+    const subs = JSON.parse(localStorage.getItem('ls_subscribers') || '[]');
+    if (subs.includes(email)) { alert("You're already subscribed!"); return; }
+    subs.push(email);
+    localStorage.setItem('ls_subscribers', JSON.stringify(subs));
+    input.value = '';
+    alert("You're in! We'll be in touch.");
+  }
+
+  // ══════════════════════════════════
+  // AUTO-LOGIN
+  // ══════════════════════════════════
+  window.addEventListener('DOMContentLoaded', async () => {
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.user?.email) {
+      loadDashboard(data.session.user.email);
+    }
+  });
 </script>
 </body>
 </html>
